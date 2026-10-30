@@ -7,6 +7,9 @@ use App\Http\Controllers\BorrowRequestController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ItemController as AdminItemController;
 
 Route::get('/items', [ItemController::class, 'index'])
     ->middleware('auth')
@@ -116,3 +119,41 @@ Route::patch('/notifications/{notification}/read', [NotificationController::clas
     ->middleware('auth')
     ->whereUuid('notification')
     ->name('notifications.read');
+
+Route::middleware(['auth', 'can:access-admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
+    });
+
+Route::middleware(['auth', 'can:access-admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/categories', [AdminCategoryController::class, 'index'])
+            ->name('categories.index');
+
+        Route::post('/categories', [AdminCategoryController::class, 'store'])
+            ->name('categories.store');
+
+        Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])
+            ->whereNumber('category')
+            ->name('categories.edit');
+
+        Route::patch('/categories/{category}', [AdminCategoryController::class, 'update'])
+            ->whereNumber('category')
+            ->name('categories.update');
+
+        Route::get('/items', [AdminItemController::class, 'index'])
+            ->name('items.index');
+
+        Route::patch('/items/{item}/visibility', [AdminItemController::class, 'visibility'])
+            ->whereNumber('item')
+            ->name('items.visibility');
+    });
+

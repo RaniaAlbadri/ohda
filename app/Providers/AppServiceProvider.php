@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Models\BorrowRequest;
 use App\Observers\BorrowRequestObserver;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +24,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         BorrowRequest::observe(BorrowRequestObserver::class);
+
+        Gate::define('access-admin', function (User $user): bool {
+            return $user->role === 'admin';
+        });
     }
 }
