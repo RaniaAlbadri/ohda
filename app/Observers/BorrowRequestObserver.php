@@ -9,6 +9,14 @@ class BorrowRequestObserver
 {
     public function created(BorrowRequest $borrowRequest): void
     {
+        $borrowRequest->events()->create([
+            'actor_id' => $borrowRequest->borrower_id,
+            'event_type' => 'created',
+            'from_status' => null,
+            'to_status' => $borrowRequest->status,
+            'note' => 'تم إرسال طلب الاستعارة.',
+        ]);
+
         $borrowRequest->loadMissing(['item.owner', 'borrower']);
 
         $borrowRequest->item->owner->notify(
@@ -43,6 +51,22 @@ class BorrowRequestObserver
         if ($label === null) {
             return;
         }
+
+        $note = match ($borrowRequest->status) {
+            'cancelled' => $borrowRequest->cancellation_reason,
+            'rejected', 'expired' => $borrowRequest->owner_note,
+            default => null,
+        };
+
+        $borrowRequest->events()->create([
+            'actor_id' => $borrowRequest->status === 'expired'
+                ? null
+                : auth()->id(),
+            'event_type' => 'status_changed',
+            'from_status' => $borrowRequest->getOriginal('status'),
+            'to_status' => $borrowRequest->status,
+            'note' => $note,
+        ]);
 
         $borrowRequest->loadMissing(['item.owner', 'borrower']);
 

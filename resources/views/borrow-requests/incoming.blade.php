@@ -216,6 +216,11 @@
                 @include('borrow-requests.cancel-form', [
                     'borrowRequest' => $borrowRequest,
                 ])
+
+                @include('borrow-requests.event-history', [
+                    'borrowRequest' => $borrowRequest,
+                ])
+                
                 </article>
             @empty
                 <div class="rounded-2xl bg-white p-10 text-center text-gray-500">

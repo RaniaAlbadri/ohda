@@ -73,6 +73,10 @@
                         'borrowRequest' => $borrowRequest,
                     ])
 
+                    @include('borrow-requests.event-history', [
+                        'borrowRequest' => $borrowRequest,
+                    ])
+
                     @if ($borrowRequest->review)
                         <div class="mt-6 rounded-xl bg-amber-50 p-4">
                             <h3 class="font-semibold text-gray-900">

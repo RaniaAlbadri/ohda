@@ -20,7 +20,7 @@ class BorrowRequestController extends Controller
     {
         $borrowRequests = BorrowRequest::query()
             ->where('borrower_id', $request->user()->id)
-            ->with(['item', 'handoverRecords', 'review'])
+            ->with(['item', 'handoverRecords', 'review', 'events.actor'])
             ->latest()
             ->paginate(10);
 
@@ -111,7 +111,7 @@ class BorrowRequestController extends Controller
             ->whereHas('item', function ($query) use ($request) {
                 $query->where('owner_id', $request->user()->id);
             })
-            ->with(['item', 'borrower', 'handoverRecords'])
+            ->with(['item', 'borrower', 'handoverRecords', 'events.actor'])
             ->latest()
             ->paginate(10);
 

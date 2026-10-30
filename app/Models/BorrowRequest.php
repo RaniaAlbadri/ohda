@@ -44,4 +44,11 @@ class BorrowRequest extends Model
     {
         return $this->hasOne(Review::class);
     }
+
+    public function events(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RequestEvent::class)
+            ->orderBy('created_at')
+            ->orderBy('id');
+    }
 }
