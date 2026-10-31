@@ -8,6 +8,14 @@ The application includes an Arabic right-to-left interface and separate member a
 
 ## Features
 
+## Database Documentation
+
+- [Database relationships and constraints](docs/database-erd.md)
+- [SQL reporting queries](docs/report-queries.sql)
+
+The reports cover actual borrowing frequency, overdue requests,
+request-status distribution, and equipment ratings.
+
 ## Screenshots
 
 ### Equipment Catalog
