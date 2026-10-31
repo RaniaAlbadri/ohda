@@ -8,6 +8,20 @@ The application includes an Arabic right-to-left interface and separate member a
 
 ## Features
 
+## Screenshots
+
+### Equipment Catalog
+![Equipment catalog](docs/screenshots/equipment.png)
+
+### Equipment Details
+![Equipment details](docs/screenshots/equipment-details.png)
+
+### Member Dashboard
+![Member dashboard](docs/screenshots/dashboard.png)
+
+### Administration Dashboard
+![Administration dashboard](docs/screenshots/admin-dashboard.png)
+
 ### Members
 
 - Register, log in, and manage a profile.
