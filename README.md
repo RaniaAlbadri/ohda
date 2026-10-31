@@ -1,59 +1,263 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Ohda | عُهدة
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A community equipment-lending platform built with Laravel, MySQL, and Tailwind CSS.
 
-## About Laravel
+Ohda helps community members share tools and equipment, request borrowing periods, and track approvals, handovers, returns, and reviews.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+The application includes an Arabic right-to-left interface and separate member and administrator capabilities.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Members
 
-## Learning Laravel
+- Register, log in, and manage a profile.
+- Create and edit equipment listings.
+- Upload and replace equipment cover images.
+- Search listings by name or description and filter by category.
+- Pause, archive, and republish owned listings.
+- Request equipment for a specific date range.
+- Approve or reject incoming borrowing requests.
+- Cancel eligible requests before handover.
+- Record physical handover and return, including condition notes.
+- Review completed borrowing experiences.
+- Track request history and in-app notifications.
+- View a personal dashboard with borrowing statistics.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Administrators
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- View platform statistics.
+- Create, edit, activate, and deactivate categories.
+- Hide and restore equipment listings.
+- Suspend and reactivate member accounts.
+- Record reasons for moderation actions.
+- View recent administrative actions.
 
-## Laravel Sponsors
+## Borrowing Rules
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- Members cannot borrow their own equipment.
+- Borrowing dates include both the start and return days.
+- Requests must respect the equipment's maximum borrowing duration.
+- Pending requests do not reserve equipment.
+- Approval reserves the requested period.
+- Overlapping pending requests are rejected when another request is approved.
+- Active borrowings cannot be cancelled.
+- Equipment cannot be handed over while another borrowing is still active.
+- Reviews are limited to one per completed borrowing request.
+- Pending requests expire after their start date has passed.
+- Accounts with pending, approved, or active requests cannot be suspended through the administration screen.
 
-### Premium Partners
+## Technology Stack
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- PHP 8.2+
+- Laravel 12
+- Laravel Breeze authentication scaffolding
+- Blade templates
+- Tailwind CSS
+- Alpine.js
+- MySQL-compatible database
+- Vite and npm
+- PHPUnit
+- SQLite in-memory database for automated tests
 
-## Contributing
+## Local Installation
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Clone the repository
 
-## Code of Conduct
+```bash
+git clone https://github.com/RaniaAlbadri/ohda.git
+cd ohda
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Install dependencies
 
-## Security Vulnerabilities
+```bash
+composer install
+npm ci
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 3. Create the environment file
 
-## License
+On Windows PowerShell:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+Copy-Item .env.example .env
+```
+
+On macOS or Linux:
+
+```bash
+cp .env.example .env
+```
+
+Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+### 4. Configure the database
+
+Create an empty database named `ohda`:
+
+```sql
+CREATE DATABASE ohda
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+Update the following values in `.env`:
+
+```env
+APP_NAME=Ohda
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ohda
+DB_USERNAME=your_database_username
+DB_PASSWORD=your_database_password
+```
+
+Use your own local database credentials.
+
+### 5. Create tables and seed categories
+
+```bash
+php artisan config:clear
+php artisan migrate
+php artisan db:seed --class=CategorySeeder
+```
+
+The category seeder creates initial categories. It does not create shared administrator credentials.
+
+### 6. Prepare storage and frontend assets
+
+```bash
+php artisan storage:link
+npm run build
+```
+
+### 7. Start the application
+
+```bash
+php artisan serve
+```
+
+Open:
+
+```text
+http://127.0.0.1:8000
+```
+
+Register an account to use the member features.
+
+For frontend development, run `npm run dev` in a separate terminal instead of rebuilding assets after each change.
+
+## Administrator Setup
+
+Register a local account through the application first.
+
+Open Tinker:
+
+```bash
+php artisan tinker
+```
+
+Replace the example email with the account you registered:
+
+```php
+$user = \App\Models\User::where('email', 'your-email@example.com')->firstOrFail();
+$user->role = 'admin';
+$user->save();
+exit
+```
+
+Open `/admin` while signed in with that account.
+
+Administrator roles are not selectable during public registration.
+
+## Scheduled Tasks
+
+The application checks for expired pending requests every minute.
+
+For local development, keep this command running in a separate terminal:
+
+```bash
+php artisan schedule:work
+```
+
+To run expiration processing manually:
+
+```bash
+php artisan borrow-requests:expire
+```
+
+The local scheduler stops when its terminal closes. A deployed application requires server-side scheduler configuration.
+
+The application uses the `Asia/Baghdad` timezone.
+
+## Tests
+
+Ensure the PHP `pdo_sqlite` extension is enabled.
+
+```bash
+php artisan config:clear
+php artisan test
+```
+
+The test configuration uses an in-memory SQLite database rather than the application's MySQL database.
+
+Latest local test run:
+
+- 36 passing tests
+- 111 assertions
+
+Coverage includes:
+
+- Authentication and profile flows.
+- Administrator access restrictions.
+- Equipment ownership permissions.
+- Prevention of borrowing one's own equipment.
+- Rejection of overlapping pending requests after approval.
+- Prevention of cancellation after handover.
+- Review eligibility and duplicate prevention.
+- Suspended-account access restrictions.
+- Administrative account-status audit records.
+
+These tests do not verify simultaneous requests against MySQL. Database concurrency testing remains a separate validation task.
+
+## Project Structure
+
+```text
+app/Console/Commands   Scheduled expiration command
+app/Http/Controllers  Member and administrator request handling
+app/Http/Middleware   Account-status enforcement
+app/Http/Requests     Input validation
+app/Models            Database models and relationships
+app/Notifications     In-app database notifications
+app/Observers         Request history and notification handling
+app/Policies          Resource authorization
+database/migrations   Database schema
+database/seeders      Initial categories
+resources/views       Blade pages and components
+routes                Web routes and scheduled tasks
+tests                 Automated tests
+```
+
+## Current Scope
+
+- One community.
+- Free equipment lending.
+- Each listing represents one physical item.
+- One cover image can be uploaded or replaced through the current forms.
+- Notifications are stored inside the application.
+- Notification counts refresh on page navigation or reload.
+- Automated reminder emails and real-time notification delivery are not implemented.
+
+## Data and Deployment Notes
+
+- Keep `.env` and credentials out of version control.
+- Uploaded images and database records require separate backups.
+- GitHub hosts the source code; it does not run the Laravel application.
+- Production deployment requires additional hosting and environment configuration.
