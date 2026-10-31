@@ -10,6 +10,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 Route::get('/items', [ItemController::class, 'index'])
     ->middleware('auth')
@@ -155,5 +156,12 @@ Route::middleware(['auth', 'can:access-admin'])
         Route::patch('/items/{item}/visibility', [AdminItemController::class, 'visibility'])
             ->whereNumber('item')
             ->name('items.visibility');
+
+        Route::get('/users', [AdminUserController::class, 'index'])
+            ->name('users.index');
+
+        Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])
+            ->whereNumber('user')
+            ->name('users.status');
     });
 

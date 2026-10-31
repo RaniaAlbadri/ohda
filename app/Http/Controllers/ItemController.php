@@ -37,6 +37,9 @@ class ItemController extends Controller
             ->with(['category', 'owner', 'images'])
             ->where('status', 'published')
             ->whereNull('hidden_at')
+            ->whereHas('owner', function ($query) {
+                $query->where('status', 'active');
+            })
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', '%' . $search . '%')
@@ -115,6 +118,7 @@ class ItemController extends Controller
         );
 
         $item->load(['category', 'owner', 'images']);
+        abort_if($item->owner->status !== 'active', 404);
         $item->loadAvg('reviews', 'rating');
         $item->loadCount('reviews');
 

@@ -10,6 +10,8 @@ class AdminAction extends Model
     protected $fillable = [
         'admin_id',
         'item_id',
+        'target_user_id',
+        'target_user_name',
         'action',
         'reason',
     ];
@@ -22,5 +24,10 @@ class AdminAction extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class);
+    }
+
+    public function targetUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'target_user_id');
     }
 }

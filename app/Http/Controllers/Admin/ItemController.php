@@ -21,10 +21,11 @@ class ItemController extends Controller
             ->paginate(10);
 
         $recentActions = AdminAction::query()
-            ->with(['admin', 'item'])
-            ->latest('id')
-            ->limit(10)
-            ->get();
+        ->whereNotNull('item_id')
+        ->with(['admin', 'item'])
+        ->latest('id')
+        ->limit(10)
+        ->get();
 
         return view(
             'admin.items.index',

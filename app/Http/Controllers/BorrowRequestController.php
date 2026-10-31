@@ -45,6 +45,15 @@ class BorrowRequestController extends Controller
             );
 
             if (
+                $request->user()->fresh()->status !== 'active'
+                || $lockedItem->owner->status !== 'active'
+            ) {
+                throw ValidationException::withMessages([
+                    'start_date' => 'لا يمكن إرسال الطلب؛ أحد الحسابات غير فعال.',
+                ]);
+            }
+
+            if (
                 $lockedItem->status !== 'published'
                 || $lockedItem->hidden_at !== null
             ) {
@@ -137,6 +146,12 @@ class BorrowRequestController extends Controller
             if ($lockedRequest->status !== 'pending') {
                 throw ValidationException::withMessages([
                     'decision' => 'هذا الطلب لم يعد بانتظار الموافقة.',
+                ]);
+            }
+
+            if ($lockedRequest->borrower->status !== 'active') {
+                throw ValidationException::withMessages([
+                    'decision' => 'لا يمكن قبول طلب لحساب غير فعال.',
                 ]);
             }
 

@@ -32,6 +32,13 @@
                 >
                     إدارة الأدوات
                 </a>
+
+                <a
+                    href="{{ route('admin.users.index') }}"
+                    class="rounded-lg bg-gray-900 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-700"
+                >
+                    إدارة المستخدمين
+                </a>
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

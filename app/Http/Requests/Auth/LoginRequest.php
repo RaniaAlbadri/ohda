@@ -50,6 +50,17 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        if (Auth::user()->status === 'suspended') {
+            Auth::guard('web')->logout();
+
+            $this->session()->invalidate();
+            $this->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'هذا الحساب معلّق. يرجى التواصل مع إدارة الموقع.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
