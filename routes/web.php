@@ -6,13 +6,18 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\BorrowRequestController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 
-Route::redirect('/', '/dashboard')->name('home');
+Route::view('/', 'welcome')->name('home');
+
+Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])
+    ->middleware('throttle:3,10')
+    ->name('contact.store');
 
 Route::get('/items', [ItemController::class, 'index'])
     ->middleware('auth')
