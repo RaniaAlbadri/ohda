@@ -116,15 +116,85 @@ class BorrowRequestController extends Controller
 
     public function incoming(Request $request): View
     {
-        $borrowRequests = BorrowRequest::query()
+        $incoming = BorrowRequest::query()
             ->whereHas('item', function ($query) use ($request) {
                 $query->where('owner_id', $request->user()->id);
             })
+            ->whereNull('owner_dismissed_at');
+
+        $dismissibleCount = (clone $incoming)
+            ->whereIn('status', ['rejected', 'expired', 'completed', 'cancelled'])
+            ->count();
+
+        $borrowRequests = $incoming
             ->with(['item', 'borrower', 'handoverRecords', 'events.actor'])
             ->latest()
             ->paginate(10);
 
-        return view('borrow-requests.incoming', compact('borrowRequests'));
+        return view('borrow-requests.incoming', compact('borrowRequests', 'dismissibleCount'));
+    }
+
+    public function dismissIncoming(
+        Request $request,
+        BorrowRequest $borrowRequest
+    ): RedirectResponse {
+        abort_unless(
+            $borrowRequest->item()
+                ->where('owner_id', $request->user()->id)
+                ->exists(),
+            403
+        );
+
+        $changed = BorrowRequest::query()
+            ->whereKey($borrowRequest->id)
+            ->whereHas('item', function ($query) use ($request) {
+                $query->where('owner_id', $request->user()->id);
+            })
+            ->whereIn('status', [
+                'rejected',
+                'expired',
+                'completed',
+                'cancelled',
+            ])
+            ->whereNull('owner_dismissed_at')
+            ->update([
+                'owner_dismissed_at' => now(),
+            ]);
+
+        if ($changed === 0) {
+            throw ValidationException::withMessages([
+                'dismiss' => 'يمكن حذف الطلبات المرفوضة والمنتهية والمكتملة والملغية فقط، وقد يكون الطلب محذوفاً من الوارد مسبقاً.',
+            ]);
+        }
+
+        return redirect()
+            ->route('borrow-requests.incoming')
+            ->with('success', 'تم حذف الطلب من الوارد عندك، مع الاحتفاظ بسجله.');
+    }
+
+    public function dismissAllIncoming(Request $request): RedirectResponse
+    {
+        $count = BorrowRequest::query()
+            ->whereHas('item', function ($query) use ($request) {
+                $query->where('owner_id', $request->user()->id);
+            })
+            ->whereIn('status', [
+                'rejected',
+                'expired',
+                'completed',
+                'cancelled',
+            ])
+            ->whereNull('owner_dismissed_at')
+            ->update([
+                'owner_dismissed_at' => now(),
+            ]);
+
+        return redirect()
+            ->route('borrow-requests.incoming')
+            ->with(
+                'success',
+                "تم حذف {$count} طلب من الوارد عندك، مع الاحتفاظ بالسجلات."
+            );
     }
 
     public function approve(BorrowRequest $borrowRequest): RedirectResponse
@@ -224,7 +294,7 @@ class BorrowRequestController extends Controller
         $data = $request->validate([
             'owner_note' => ['required', 'string', 'max:1000'],
         ], [
-            'owner_note.required' => 'اكتبي سبب رفض الطلب.',
+            'owner_note.required' => 'اكتب سبب رفض الطلب.',
             'owner_note.string' => 'سبب الرفض يجب أن يكون نصاً.',
             'owner_note.max' => 'سبب الرفض يجب ألا يتجاوز 1000 حرف.',
         ]);
@@ -281,8 +351,8 @@ class BorrowRequestController extends Controller
             'condition' => ['required', Rule::in(['new', 'good', 'used'])],
             'notes' => ['nullable', 'string', 'max:2000'],
         ], [
-            'condition.required' => 'حددي حالة الأداة.',
-            'condition.in' => 'اختاري حالة صحيحة للأداة.',
+            'condition.required' => 'حدد حالة الأداة.',
+            'condition.in' => 'اختار حالة صحيحة للأداة.',
             'notes.string' => 'الملاحظات يجب أن تكون نصاً.',
             'notes.max' => 'الملاحظات يجب ألا تتجاوز 2000 حرف.',
         ]);
@@ -386,7 +456,7 @@ class BorrowRequestController extends Controller
         $data = $request->validate([
             'cancellation_reason' => ['required', 'string', 'max:1000'],
         ], [
-            'cancellation_reason.required' => 'اكتبي سبب إلغاء الطلب.',
+            'cancellation_reason.required' => 'اكتب سبب إلغاء الطلب.',
             'cancellation_reason.string' => 'سبب الإلغاء يجب أن يكون نصاً.',
             'cancellation_reason.max' => 'سبب الإلغاء يجب ألا يتجاوز 1000 حرف.',
         ]);

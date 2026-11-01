@@ -5,17 +5,17 @@
         </h2>
     </x-slot>
 
-    <div class="py-12" dir="rtl">
-        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
+    <div class="py-8 sm:py-12" dir="rtl">
+        <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
 
             @if (session('success'))
-                <div role="status" class="rounded-xl bg-emerald-50 p-4 text-emerald-800">
+                <div role="status" class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm leading-7 text-emerald-900">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div role="alert" class="rounded-xl bg-red-50 p-4 text-red-700">
+                <div role="alert" class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm leading-7 text-red-800">
                     <ul class="list-inside list-disc space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -24,34 +24,41 @@
                 </div>
             @endif
 
-            <a
-                href="{{ route('items.index') }}"
-                class="inline-block text-sm font-medium text-emerald-700 hover:underline"
-            >
-                استكشاف الأدوات
-            </a>
+            <section class="rounded-2xl border border-[#aeb8b2] bg-white p-6 sm:p-8">
+                <p class="text-xs font-semibold text-emerald-800">عُهدة · متابعة الطلبات</p>
+                <h1 class="mt-3 text-2xl font-bold text-gray-900">تابع استعاراتك، خطوة بخطوة</h1>
+                <p class="mt-3 text-sm leading-7 text-gray-600">من إرسال الطلب إلى إرجاع الأداة، تابع الحالة والملاحظات وسجل الأحداث هنا.</p>
+                <nav aria-label="صفحات الطلبات" class="mt-5 flex flex-wrap gap-3">
+                    <a href="{{ route('borrow-requests.index') }}" aria-current="page" class="rounded-xl border px-4 py-3 text-sm font-semibold border-emerald-800 bg-emerald-800 text-white">استعاراتي</a>
+                    <a href="{{ route('borrow-requests.incoming') }}"  class="rounded-xl border px-4 py-3 text-sm font-semibold border-gray-400 text-gray-700 hover:bg-gray-100">الطلبات الواردة</a>
+                    <a href="{{ route('items.index') }}"  class="rounded-xl border px-4 py-3 text-sm font-semibold border-gray-400 text-gray-700 hover:bg-gray-100">استكشاف الأدوات</a>
+                </nav>
+            </section>
 
             @forelse ($borrowRequests as $borrowRequest)
-                @if ($borrowRequest->owner_note)
-                    <div class="mt-4 rounded-lg bg-gray-50 p-3">
-                        <p class="text-sm font-semibold text-gray-800">
-                            ملاحظة بشأن الطلب
-                        </p>
-
-                        <p class="mt-1 whitespace-pre-line break-words text-sm leading-7 text-gray-600">{{ $borrowRequest->owner_note }}</p>
-                    </div>
-                @endif
-                <article class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-xl font-bold text-gray-900">
+                <article class="min-w-0 rounded-2xl border border-[#aeb8b2] bg-white p-6 shadow-sm sm:p-8">
+                    <p class="mb-2 text-xs font-semibold text-gray-600">طلب رقم {{ $borrowRequest->id }}</p>
+                    <h2 class="break-words text-xl font-bold text-gray-900">
                         {{ $borrowRequest->item->name }}
                     </h2>
 
                     <p class="mt-3 text-sm text-gray-600">
-                        من {{ $borrowRequest->start_date->format('Y-m-d') }}
-                        إلى {{ $borrowRequest->end_date->format('Y-m-d') }}
+                        من <bdi class="font-semibold text-gray-800">{{ $borrowRequest->start_date->format('Y-m-d') }}</bdi>
+                        إلى <bdi class="font-semibold text-gray-800">{{ $borrowRequest->end_date->format('Y-m-d') }}</bdi>
                     </p>
 
-                    <span class="mt-4 inline-block rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-800">
+                    @php
+                        $requestStatusClass = [
+                            'pending' => 'border-amber-300 bg-amber-50 text-amber-900',
+                            'approved' => 'border-blue-300 bg-blue-50 text-blue-900',
+                            'active' => 'border-emerald-300 bg-emerald-50 text-emerald-900',
+                            'completed' => 'border-teal-300 bg-teal-50 text-teal-900',
+                            'rejected' => 'border-red-300 bg-red-50 text-red-800',
+                            'cancelled' => 'border-gray-400 bg-gray-100 text-gray-700',
+                            'expired' => 'border-gray-400 bg-gray-100 text-gray-700',
+                        ][$borrowRequest->status] ?? 'border-gray-400 bg-gray-100 text-gray-700';
+                    @endphp
+                    <span class="mt-4 inline-block rounded-lg border px-3 py-2 text-sm font-semibold {{ $requestStatusClass }}">
                         {{ [
                             'pending' => 'بانتظار الموافقة',
                             'approved' => 'مقبول — بانتظار التسليم',
@@ -64,6 +71,16 @@
                     </span>
 
                     <p class="mt-4 whitespace-pre-line break-words text-sm leading-7 text-gray-600">{{ $borrowRequest->purpose }}</p>
+
+                @if ($borrowRequest->owner_note)
+                    <div class="mt-5 rounded-xl border border-gray-300 bg-gray-50 p-4">
+                        <p class="text-sm font-semibold text-gray-800">
+                            ملاحظة بشأن الطلب
+                        </p>
+
+                        <p class="mt-1 whitespace-pre-line break-words text-sm leading-7 text-gray-600">{{ $borrowRequest->owner_note }}</p>
+                    </div>
+                @endif
 
                     @include('borrow-requests.handover-history', [
                         'borrowRequest' => $borrowRequest,
@@ -78,7 +95,7 @@
                     ])
 
                     @if ($borrowRequest->review)
-                        <div class="mt-6 rounded-xl bg-amber-50 p-4">
+                        <div class="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-5">
                             <h3 class="font-semibold text-gray-900">
                                 تقييمك: {{ $borrowRequest->review->rating }} من 5
                             </h3>
@@ -96,7 +113,7 @@
                             <form
                                 method="POST"
                                 action="{{ route('reviews.store', $borrowRequest) }}"
-                                class="mt-6 space-y-4 border-t border-gray-100 pt-5"
+                                class="mt-6 space-y-4 rounded-xl border border-[#aeb8b2] bg-gray-50 p-5 sm:p-6"
                             >
                                 @csrf
 
@@ -116,7 +133,7 @@
                                         id="rating_{{ $borrowRequest->id }}"
                                         name="rating"
                                         required
-                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                                        class="mt-1 block w-full rounded-lg border-gray-400 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                                     >
                                         <option value="">اختاري التقييم</option>
 
@@ -141,7 +158,7 @@
                                         name="comment"
                                         rows="3"
                                         maxlength="1000"
-                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                                        class="mt-1 block w-full rounded-lg border-gray-400 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                                     ></textarea>
 
                                     <p class="mt-2 text-xs text-gray-500">
@@ -151,7 +168,7 @@
 
                                 <button
                                     type="submit"
-                                    class="rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+                                    class="w-full rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900 sm:w-auto"
                                 >
                                     نشر التقييم
                                 </button>
@@ -161,7 +178,7 @@
 
                 </article>
             @empty
-                <div class="rounded-2xl bg-white p-10 text-center text-gray-500">
+                <div class="rounded-2xl border border-dashed border-[#aeb8b2] bg-white px-6 py-14 text-center text-gray-600">
                     ما عندك طلبات استعارة بعد.
                 </div>
             @endforelse

@@ -40,4 +40,24 @@ class NotificationController extends Controller
 
         return back()->with('success', 'تم تعليم جميع الإشعارات كمقروءة.');
     }
+    public function destroy(Request $request, string $notification): RedirectResponse
+    {
+        $record = $request->user()
+            ->notifications()
+            ->whereKey($notification)
+            ->firstOrFail();
+
+        $record->delete();
+
+        return redirect()->route('notifications.index')
+            ->with('success', 'تم حذف الإشعار.');
+    }
+
+    public function destroyAll(Request $request): RedirectResponse
+    {
+        $request->user()->notifications()->delete();
+
+        return redirect()->route('notifications.index')
+            ->with('success', 'تم حذف جميع إشعاراتك.');
+    }
 }

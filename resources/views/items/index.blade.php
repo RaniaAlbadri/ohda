@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php($hasFilters = request()->filled('search') || request()->filled('category'))
     <x-slot name="header">
         <div dir="rtl">
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
@@ -19,51 +20,29 @@
                 </div>
             @endif
 
-            <div class="flex flex-wrap justify-end gap-3">
-                <a
-                    href="{{ route('borrow-requests.incoming') }}"
-                    class="rounded-lg border border-emerald-700 px-5 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
-                >
-                    الطلبات الواردة
-                </a>
-                <a
-                    href="{{ route('borrow-requests.index') }}"
-                    class="rounded-lg border border-emerald-700 px-5 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
-                >
-                    استعاراتي
-                </a>
-                <a
-                    href="{{ route('items.mine') }}"
-                    class="rounded-lg border border-emerald-700 px-5 py-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
-                >
-                    أدواتي
-                </a>
-                <a
-                    href="{{ route('items.create') }}"
-                    class="rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
-                >
-                    + إضافة أداة
-                </a>
-            </div>
-
-            <section class="rounded-2xl bg-emerald-800 p-8 text-white">
-                <p class="mb-2 text-sm text-emerald-100">
-                    عُهدة — أدوات نتشاركها
-                </p>
-
-                <h1 class="text-3xl font-bold">
-                    شنو تحتاج تستعير اليوم؟
-                </h1>
-
-                <p class="mt-3 leading-7 text-emerald-50">
-                    اكتشف أدوات أعضاء المجتمع، واختَر اللي تحتاجه.
-                </p>
+            <section class="ohda-hero">
+                <div class="ohda-hero-copy">
+                    <p class="ohda-eyebrow">عُهدة · مجتمع يتشارك</p>
+                    <h1>أدوات تحتاجها،<br><span>ومجتمع يشاركك.</span></h1>
+                    <p class="ohda-hero-description">مو كل أداة تحتاج تشتريها. اكتشف أدوات المجتمع، اختَر فترة استعارتك، وخلّ الباقي على عُهدة.</p>
+                    <div class="ohda-hero-actions">
+                        <a href="#equipment-search" class="ohda-button ohda-button-light">استكشف الأدوات <span aria-hidden="true">←</span></a>
+                        <a href="{{ route('items.create') }}" class="ohda-hero-link">+ شارك أداة عندك</a>
+                    </div>
+                </div>
+                <div class="ohda-hero-note">
+                    <span class="ohda-note-number" aria-hidden="true">↗</span>
+                    <h2>استخدام أكثر.<br>شراء أقل.</h2>
+                    <p>من أعمال البيت إلى الرحلات والهوايات، ابدأ بالأداة اللي تحتاجها.</p>
+                    <div class="ohda-note-footer"><span>استعِر</span><span>استخدم</span><span>أرجِع</span></div>
+                </div>
             </section>
 
             <form
+                id="equipment-search"
                 method="GET"
                 action="{{ route('items.index') }}"
-                class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+                class="ohda-search"
             >
                 <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-4">
 
@@ -127,62 +106,63 @@
             </form>
 
             <div class="flex items-center justify-between">
-                <h2 class="text-xl font-bold text-gray-900">
-                    الأدوات المنشورة
-                </h2>
+                <div><p class="ohda-section-kicker">اكتشف ما يشاركه المجتمع</p><h2 class="text-xl font-bold text-gray-900">{{ $hasFilters ? 'نتائج البحث' : 'الأدوات المنشورة' }}</h2></div>
 
-                <span class="text-sm text-gray-500">
+                <span class="ohda-count">
                     {{ $items->total() }} أداة
                 </span>
             </div>
 
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse ($items as $item)
-                    <article class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <article class="ohda-card">
+                        <a class="ohda-card-media" href="{{ route('items.show', $item) }}" aria-label="{{ 'عرض تفاصيل ' . $item->name }}">
 
                         @if ($item->images->isNotEmpty())
                             <img
                                 src="{{ asset('storage/' . $item->images->first()->path) }}"
                                 alt="{{ $item->name }}"
                                 loading="lazy"
-                                class="mb-5 h-48 w-full rounded-xl bg-gray-100 object-cover"
+                                class="ohda-card-image"
                             >
                         @else
-                            <div class="mb-5 flex h-48 items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-500">
+                            <div class="ohda-image-placeholder">
                                 لا توجد صورة للأداة
                             </div>
                         @endif
 
+                        </a>
+                        <div class="ohda-card-body">
                         <span class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
                             {{ $item->category->name }}
                         </span>
 
-                        <h3 class="mt-4 text-xl font-bold text-gray-900">
-                            {{ $item->name }}
+                        <h3 class="mt-4 break-words text-xl font-bold text-gray-900">
+                            <a href="{{ route('items.show', $item) }}">{{ $item->name }}</a>
                         </h3>
 
-                        <p class="mt-3 whitespace-pre-line break-words text-sm leading-7 text-gray-600">
+                        <p class="ohda-card-description">
                             {{ \Illuminate\Support\Str::limit($item->description, 140) }}
                         </p>
 
-                        <dl class="mt-6 space-y-3 border-t border-gray-100 pt-4 text-sm">
+                        <dl class="ohda-card-facts">
                             <div class="flex justify-between gap-4">
                                 <dt class="text-gray-500">المالك</dt>
-                                <dd class="font-medium text-gray-800">
+                                <dd class="min-w-0 break-words text-left font-medium text-gray-800">
                                     {{ $item->owner->name }}
                                 </dd>
                             </div>
 
                             <div class="flex justify-between gap-4">
                                 <dt class="text-gray-500">منطقة التسليم</dt>
-                                <dd class="font-medium text-gray-800">
+                                <dd class="min-w-0 break-words text-left font-medium text-gray-800">
                                     {{ $item->pickup_area }}
                                 </dd>
                             </div>
 
                             <div class="flex justify-between gap-4">
                                 <dt class="text-gray-500">أقصى مدة استعارة</dt>
-                                <dd class="font-medium text-gray-800">
+                                <dd class="min-w-0 break-words text-left font-medium text-gray-800">
                                     {{ $item->max_borrow_days }} يوم
                                 </dd>
                             </div>
@@ -190,10 +170,11 @@
 
                         <a
                             href="{{ route('items.show', $item) }}"
-                            class="mt-6 block rounded-lg bg-emerald-700 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-800"
+                            class="ohda-card-link"
                         >
-                            عرض التفاصيل
+                            عرض التفاصيل <span aria-hidden="true">←</span>
                         </a>
+                        </div>
                     </article>
                     @empty
                         <div class="col-span-full rounded-2xl border-2 border-dashed border-gray-300 bg-white px-6 py-16 text-center">
@@ -226,7 +207,7 @@
             </div>
 
             <div>
-                {{ $items->links() }}
+                {{ $items->withQueryString()->links() }}
             </div>
 
         </div>

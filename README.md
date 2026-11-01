@@ -8,6 +8,36 @@ The application includes an Arabic right-to-left interface and separate member a
 
 ## Features
 
+### Members
+
+- Register, log in, and manage a profile.
+- Request a password-reset email and set a new password using the reset link (requires mail configuration).
+- Create and edit equipment listings.
+- Upload and replace equipment cover images.
+- Search listings by name or description and filter by category.
+- Pause, archive, and republish owned listings.
+- Request equipment for a specific date range.
+- Approve or reject incoming borrowing requests.
+- Cancel eligible requests before handover.
+- Record physical handover and return, including condition notes.
+- Review completed borrowing experiences.
+- Track request history and in-app notifications.
+- Delete individual notifications or all notifications belonging to the signed-in account.
+- Dismiss rejected, expired, completed, and cancelled requests from the owner's incoming list, individually or in bulk, while preserving the borrower's view and request history.
+- View a personal dashboard with borrowing statistics.
+
+### Administrators
+
+- View platform statistics.
+- Search categories by name and manage them in a paginated table.
+- Create, edit, activate, and deactivate categories.
+- Delete unused categories individually or in bulk across all pages; categories linked to equipment remain protected.
+- Hide and restore equipment listings.
+- Suspend and reactivate member accounts.
+- Record reasons for moderation actions.
+- View recent administrative actions.
+- Manage equipment and members through tables with status indicators and reason fields.
+
 ## Database Documentation
 
 - [Database relationships and constraints](docs/database-erd.md)
@@ -29,30 +59,6 @@ request-status distribution, and equipment ratings.
 
 ### Administration Dashboard
 ![Administration dashboard](docs/screenshots/admin-dashboard.png)
-
-### Members
-
-- Register, log in, and manage a profile.
-- Create and edit equipment listings.
-- Upload and replace equipment cover images.
-- Search listings by name or description and filter by category.
-- Pause, archive, and republish owned listings.
-- Request equipment for a specific date range.
-- Approve or reject incoming borrowing requests.
-- Cancel eligible requests before handover.
-- Record physical handover and return, including condition notes.
-- Review completed borrowing experiences.
-- Track request history and in-app notifications.
-- View a personal dashboard with borrowing statistics.
-
-### Administrators
-
-- View platform statistics.
-- Create, edit, activate, and deactivate categories.
-- Hide and restore equipment listings.
-- Suspend and reactivate member accounts.
-- Record reasons for moderation actions.
-- View recent administrative actions.
 
 ## Borrowing Rules
 
@@ -176,6 +182,46 @@ Register an account to use the member features.
 
 For frontend development, run `npm run dev` in a separate terminal instead of rebuilding assets after each change.
 
+## Email and Password Reset
+
+Password reset uses Laravel's existing authentication flow. Configure SMTP to deliver reset links to real inboxes. The sender address is separate from the registered member address requesting a reset.
+
+For local development with Gmail, enable two-step verification on the sender account and create an app password at [Google App Passwords](https://myaccount.google.com/apppasswords). Account policies may restrict availability; see [Google's app-password guidance](https://support.google.com/accounts/answer/185833).
+
+Set these values in your local `.env`, replacing the placeholders:
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-sender@gmail.com
+MAIL_PASSWORD="your-app-password-without-spaces"
+MAIL_FROM_ADDRESS="your-sender@gmail.com"
+MAIL_FROM_NAME="Ohda"
+```
+
+Use the app password, not the Google account password. Remove an old `MAIL_URL` override if one is configured. Keep these credentials in `.env`; never copy them into the README or commit them.
+
+After changing mail settings:
+
+```bash
+php artisan config:clear
+```
+
+Set `APP_URL` to the address used to open the application. For `php artisan serve`, the default is `http://127.0.0.1:8000`. A localhost reset link must be opened on the same computer while the application is running; deployment requires a publicly reachable application URL.
+
+To check delivery:
+
+1. Use an account registered in Ohda with an inbox you can access.
+2. Sign out and select the password-reset option on the login page.
+3. Submit that account's email address and check the inbox and spam folder.
+4. Open the reset link, set a new password, and verify that you can log in.
+
+If the email address is not registered, the application cannot reset that account. Repeated requests may be temporarily throttled. Automated authentication tests do not prove that Gmail delivered an actual message; check delivery separately.
+
+This setup sends authentication emails. It does not add Google sign-in or email delivery for borrowing notifications.
+
 ## Administrator Setup
 
 Register a local account through the application first.
@@ -230,10 +276,7 @@ php artisan test
 
 The test configuration uses an in-memory SQLite database rather than the application's MySQL database.
 
-Latest local test run:
-
-- 36 passing tests
-- 111 assertions
+Run the suite locally to obtain the current test and assertion counts.
 
 Coverage includes:
 
@@ -246,6 +289,9 @@ Coverage includes:
 - Review eligibility and duplicate prevention.
 - Suspended-account access restrictions.
 - Administrative account-status audit records.
+- Notification deletion and account isolation.
+- Individual and bulk incoming-request dismissal with history preservation.
+- Category search and pagination, individual and bulk deletion, linked-equipment protection, and administrator-only access.
 
 These tests do not verify simultaneous requests against MySQL. Database concurrency testing remains a separate validation task.
 
@@ -272,8 +318,11 @@ tests                 Automated tests
 - One community.
 - Free equipment lending.
 - Each listing represents one physical item.
+- Incoming-request cleanup hides eligible requests from the owner's inbox; it does not delete borrowing records.
+- Bulk category deletion applies to all unused categories, including those outside the current search results.
 - One cover image can be uploaded or replaced through the current forms.
-- Notifications are stored inside the application.
+- Borrowing notifications are stored inside the application.
+- Authentication emails require a configured mail transport.
 - Notification counts refresh on page navigation or reload.
 - Automated reminder emails and real-time notification delivery are not implemented.
 

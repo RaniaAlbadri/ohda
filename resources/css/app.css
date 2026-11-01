@@ -1,3 +1,73 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Ohda: shared authenticated layout and equipment catalogue. */
+[x-cloak] { display: none !important; }
+.ohda-app { color: #223d36; font-family: Tahoma, Arial, sans-serif; }
+.ohda-shell { background: #e2e5e9; }
+.ohda-app a, .ohda-app button, .ohda-app input, .ohda-app select { -webkit-tap-highlight-color: transparent; }
+.ohda-skip-link { position: fixed; top: -100px; right: 16px; padding: 12px; background: white; z-index: 100; }
+.ohda-skip-link:focus { top: 12px; }
+.ohda-navigation { position: relative; z-index: 30; border-color: #e3e9e3; }
+.ohda-brand { display: inline-flex; align-items: center; gap: 8px; }
+.ohda-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; background: #164e40; color: #eef4c5; border-radius: 11px 11px 3px 11px; font-size: 22px; }
+.ohda-nav-link { display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 3px solid transparent; color: #56665f; font-size: 13px; font-weight: 600; padding: 0 2px; }
+.ohda-nav-link:hover, .ohda-nav-link.is-active { color: #155d47; border-bottom-color: #155d47; }
+.ohda-mobile-link { display: block; padding: 12px 16px; color: #53635b; border-radius: 10px; font-weight: 600; }
+.ohda-mobile-link:hover, .ohda-mobile-link.is-active { background: #edf4ec; color: #155d47; }
+.ohda-page-header { background: #fff; border-bottom: 1px solid #e3e9e3; }
+.ohda-page-header > div { padding-top: 18px; padding-bottom: 18px; }
+.ohda-hero { display: grid; grid-template-columns: 1.5fr 1fr; align-items: center; gap: 48px; padding: 48px; border-radius: 26px; background: #164e40; color: white; overflow: hidden; }
+.ohda-eyebrow { font-size: 13px; color: #e0edc2; margin-bottom: 22px; }
+.ohda-hero h1 { font-size: clamp(30px, 3.2vw, 46px); font-weight: 700; line-height: 1.6; }
+.ohda-hero h1 span { color: #e6efba; }
+.ohda-hero-description { max-width: 520px; margin-top: 16px; color: #dce9e2; font-size: 14px; line-height: 2.1; }
+.ohda-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 28px; }
+.ohda-button { display: inline-flex; justify-content: center; align-items: center; gap: 22px; padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+.ohda-button-light { background: #e6efba; color: #163e32; }
+.ohda-button-light:hover { background: #f0f5d8; }
+.ohda-hero-link { font-size: 14px; text-underline-offset: 6px; }
+.ohda-hero-link:hover { text-decoration: underline; }
+.ohda-hero-note { border: 1px solid #668574; background: #245c4c; border-radius: 22px; padding: 28px; }
+.ohda-note-number { display: block; font-size: 45px; line-height: 1; color: #e6efba; margin-bottom: 20px; }
+.ohda-hero-note h2 { font-size: 27px; font-weight: 700; line-height: 1.7; }
+.ohda-hero-note p { color: #dce9e2; font-size: 13px; line-height: 2; margin-top: 12px; }
+.ohda-note-footer { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #668574; margin-top: 22px; padding-top: 18px; font-size: 12px; color: #e6efba; }
+.ohda-search { scroll-margin-top: 24px; background: #fff; border: 1px solid #e1e7de; border-radius: 20px; padding: 24px; box-shadow: 0 6px 20px #183e3005; }
+.ohda-search input, .ohda-search select { min-height: 48px; border-radius: 10px; }
+.ohda-section-kicker { font-size: 12px; color: #68776d; margin-bottom: 8px; }
+.ohda-count { border: 1px solid #dce5d9; border-radius: 999px; background: white; padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+.ohda-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid #e1e7de; border-radius: 20px; background: white; overflow: hidden; transition: box-shadow .2s ease, transform .2s ease; }
+.ohda-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #23493612; }
+.ohda-card-media { display: block; background: #edf0e9; }
+.ohda-card-image { width: 100%; height: 230px; object-fit: cover; }
+.ohda-image-placeholder { display: flex; height: 230px; align-items: center; justify-content: center; background: #edf0e9; color: #647265; font-size: 13px; }
+.ohda-card-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 24px; }
+.ohda-card-description { margin-top: 12px; margin-bottom: 22px; color: #687368; font-size: 13px; line-height: 2; overflow-wrap: anywhere; }
+.ohda-card-facts { width: 100%; margin-top: auto; border-top: 1px solid #edf0e9; padding-top: 16px; font-size: 12px; }
+.ohda-card-facts > div + div { margin-top: 12px; }
+.ohda-card-facts dt { flex-shrink: 0; }
+.ohda-card-link { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 22px; padding: 13px 16px; border-radius: 10px; background: #edf4ec; color: #18553f; font-size: 13px; font-weight: 700; }
+.ohda-card-link:hover { background: #164e40; color: white; }
+.ohda-footer { border-top: 1px solid #e1e7de; margin-top: 40px; background: white; }
+.ohda-footer > div { max-width: 1280px; margin: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 28px 32px; }
+.ohda-footer a { font-size: 24px; font-weight: 700; color: #164e40; }
+.ohda-footer p, .ohda-footer span { font-size: 12px; color: #657266; }
+.ohda-footer span { margin-inline-start: auto; }
+@media (max-width: 767px) {
+    .ohda-hero { grid-template-columns: 1fr; gap: 26px; padding: 28px 24px; }
+    .ohda-hero-note { display: none; }
+    .ohda-search { padding: 20px; }
+    .ohda-footer span { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ohda-card { transition: none; }
+    .ohda-card:hover { transform: none; }
+}
+/* حدود أوضح لمربعات المحتوى */
+.ohda-app main .bg-white,
+.ohda-card,
+.ohda-search {
+    border: 1px solid #aeb8b2;
+}

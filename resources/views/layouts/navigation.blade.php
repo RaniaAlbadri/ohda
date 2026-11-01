@@ -10,8 +10,10 @@
 
 <nav
     x-data="{ open: false }"
+    @keydown.escape.window="open = false"
+    aria-label="التنقّل الرئيسي"
     dir="rtl"
-    class="border-b border-gray-100 bg-white"
+    class="ohda-navigation border-b border-gray-100 bg-white"
 >
     {{-- شريط التنقّل الرئيسي --}}
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -22,38 +24,26 @@
 
                 <a
                     href="{{ route('dashboard') }}"
-                    class="shrink-0 text-2xl font-bold text-emerald-800"
+                    class="ohda-brand shrink-0 text-2xl font-bold text-emerald-800"
                 >
-                    عُهدة
+                    <span class="ohda-brand-mark" aria-hidden="true">ع</span> عُهدة
                 </a>
 
                 <div class="hidden h-full items-stretch gap-4 xl:flex">
-                    <x-nav-link
-                        :href="route('dashboard')"
-                        :active="request()->routeIs('dashboard')"
-                        class="whitespace-nowrap"
-                    >
+                    <a href="{{ route('dashboard') }}" class="ohda-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}">
                         لوحة المستخدم
-                    </x-nav-link>
+                    </a>
 
                     @can('access-admin')
-                        <x-nav-link
-                            :href="route('admin.dashboard')"
-                            :active="request()->routeIs('admin.*')"
-                            class="whitespace-nowrap"
-                        >
+                        <a href="{{ route('admin.dashboard') }}" class="ohda-nav-link {{ request()->routeIs('admin.*') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('admin.*') ? 'page' : 'false' }}">
                             الإدارة
-                        </x-nav-link>
+                        </a>
                     @endcan
 
                     @foreach ($navigationLinks as $routeName => $label)
-                        <x-nav-link
-                            :href="route($routeName)"
-                            :active="request()->routeIs($routeName)"
-                            class="whitespace-nowrap"
-                        >
+                        <a href="{{ route($routeName) }}" class="ohda-nav-link {{ request()->routeIs($routeName) ? 'is-active' : '' }}" aria-current="{{ request()->routeIs($routeName) ? 'page' : 'false' }}">
                             {{ $label }}
-                        </x-nav-link>
+                        </a>
                     @endforeach
                 </div>
             </div>
@@ -156,32 +146,20 @@
         class="hidden xl:hidden"
     >
         <div class="space-y-1 px-2 pb-3 pt-2">
-            <x-responsive-nav-link
-                :href="route('dashboard')"
-                :active="request()->routeIs('dashboard')"
-                class="border-l-0 border-r-4 text-right"
-            >
+            <a href="{{ route('dashboard') }}" class="ohda-mobile-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}">
                 لوحة المستخدم
-            </x-responsive-nav-link>
+            </a>
 
             @can('access-admin')
-                <x-responsive-nav-link
-                    :href="route('admin.dashboard')"
-                    :active="request()->routeIs('admin.*')"
-                    class="border-l-0 border-r-4 text-right"
-                >
+                <a href="{{ route('admin.dashboard') }}" class="ohda-mobile-link {{ request()->routeIs('admin.*') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('admin.*') ? 'page' : 'false' }}">
                     الإدارة
-                </x-responsive-nav-link>
+                </a>
             @endcan
 
             @foreach ($navigationLinks as $routeName => $label)
-                <x-responsive-nav-link
-                    :href="route($routeName)"
-                    :active="request()->routeIs($routeName)"
-                    class="border-l-0 border-r-4 text-right"
-                >
+                <a href="{{ route($routeName) }}" class="ohda-mobile-link {{ request()->routeIs($routeName) ? 'is-active' : '' }}" aria-current="{{ request()->routeIs($routeName) ? 'page' : 'false' }}">
                     {{ $label }}
-                </x-responsive-nav-link>
+                </a>
             @endforeach
         </div>
 
@@ -198,13 +176,9 @@
             </div>
 
             <div class="mt-3 space-y-1 px-2">
-                <x-responsive-nav-link
-                    :href="route('profile.edit')"
-                    :active="request()->routeIs('profile.edit')"
-                    class="border-l-0 border-r-4 text-right"
-                >
+                <a href="{{ route('profile.edit') }}" class="ohda-mobile-link {{ request()->routeIs('profile.edit') ? 'is-active' : '' }}" aria-current="{{ request()->routeIs('profile.edit') ? 'page' : 'false' }}">
                     الملف الشخصي
-                </x-responsive-nav-link>
+                </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

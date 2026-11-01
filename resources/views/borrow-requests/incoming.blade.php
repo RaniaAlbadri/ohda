@@ -5,17 +5,17 @@
         </h2>
     </x-slot>
 
-    <div class="py-12" dir="rtl">
-        <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
+    <div class="py-8 sm:py-12" dir="rtl">
+        <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
 
             @if (session('success'))
-                <div role="status" class="rounded-xl bg-emerald-50 p-4 text-emerald-800">
+                <div role="status" class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm leading-7 text-emerald-900">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div role="alert" class="rounded-xl bg-red-50 p-4 text-red-700">
+                <div role="alert" class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm leading-7 text-red-800">
                     <ul class="list-inside list-disc space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -24,21 +24,36 @@
                 </div>
             @endif
 
-            <a
-                href="{{ route('items.index') }}"
-                class="inline-block text-sm font-medium text-emerald-700 hover:underline"
-            >
-                العودة إلى الأدوات
-            </a>
+            <section class="rounded-2xl border border-[#aeb8b2] bg-white p-6 sm:p-8">
+                <p class="text-xs font-semibold text-emerald-800">عُهدة · متابعة الطلبات</p>
+                <h1 class="mt-3 text-2xl font-bold text-gray-900">طلبات مجتمعك، بين إيديك</h1>
+                <p class="mt-3 text-sm leading-7 text-gray-600">راجع الطلبات على أدواتك، وحدّد قرارك، وسجّل التسليم والإرجاع بعد حصولهما فعلياً.</p>
+                <nav aria-label="صفحات الطلبات" class="mt-5 flex flex-wrap gap-3">
+                    <a href="{{ route('borrow-requests.index') }}"  class="rounded-xl border px-4 py-3 text-sm font-semibold border-gray-400 text-gray-700 hover:bg-gray-100">استعاراتي</a>
+                    <a href="{{ route('borrow-requests.incoming') }}" aria-current="page" class="rounded-xl border px-4 py-3 text-sm font-semibold border-emerald-800 bg-emerald-800 text-white">الطلبات الواردة</a>
+                    <a href="{{ route('items.index') }}"  class="rounded-xl border px-4 py-3 text-sm font-semibold border-gray-400 text-gray-700 hover:bg-gray-100">استكشاف الأدوات</a>
+                </nav>
+                @if ($dismissibleCount > 0)
+                    <div class="mt-5 border-t border-gray-300 pt-5">
+                        <p class="mb-3 text-sm leading-7 text-gray-600">عندك {{ $dismissibleCount }} طلب مرفوض أو منتهي المهلة يمكن حذفه من الوارد.</p>
+                        @include('borrow-requests.dismiss-form', [
+                            'dismissAction' => route('borrow-requests.incoming.dismiss-all'),
+                            'dismissLabel' => 'حذف جميع المرفوضة والمنتهية من الوارد',
+                            'dismissId' => 'dismiss-all-title',
+                            'dismissMessage' => 'سيتم حذف جميع الطلبات المرفوضة والمنتهية مهلتها من الوارد بجميع الصفحات. بقية الحالات تبقى كما هي.',
+                        ])
+                    </div>
+                @endif
+            </section>
 
             @forelse ($borrowRequests as $borrowRequest)
-                <article class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <article class="min-w-0 rounded-2xl border border-[#aeb8b2] bg-white p-6 shadow-sm sm:p-8">
 
                     <p class="text-xs text-gray-500">
                         طلب رقم {{ $borrowRequest->id }}
                     </p>
 
-                    <h2 class="mt-2 text-xl font-bold text-gray-900">
+                    <h2 class="mt-2 break-words text-xl font-bold text-gray-900">
                         {{ $borrowRequest->item->name }}
                     </h2>
 
@@ -50,11 +65,22 @@
                     </p>
 
                     <p class="mt-2 text-sm text-gray-600">
-                        من {{ $borrowRequest->start_date->format('Y-m-d') }}
-                        إلى {{ $borrowRequest->end_date->format('Y-m-d') }}
+                        من <bdi class="font-semibold text-gray-800">{{ $borrowRequest->start_date->format('Y-m-d') }}</bdi>
+                        إلى <bdi class="font-semibold text-gray-800">{{ $borrowRequest->end_date->format('Y-m-d') }}</bdi>
                     </p>
 
-                    <span class="mt-4 inline-block rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-800">
+                    @php
+                        $requestStatusClass = [
+                            'pending' => 'border-amber-300 bg-amber-50 text-amber-900',
+                            'approved' => 'border-blue-300 bg-blue-50 text-blue-900',
+                            'active' => 'border-emerald-300 bg-emerald-50 text-emerald-900',
+                            'completed' => 'border-teal-300 bg-teal-50 text-teal-900',
+                            'rejected' => 'border-red-300 bg-red-50 text-red-800',
+                            'cancelled' => 'border-gray-400 bg-gray-100 text-gray-700',
+                            'expired' => 'border-gray-400 bg-gray-100 text-gray-700',
+                        ][$borrowRequest->status] ?? 'border-gray-400 bg-gray-100 text-gray-700';
+                    @endphp
+                    <span class="mt-4 inline-block rounded-lg border px-3 py-2 text-sm font-semibold {{ $requestStatusClass }}">
                         {{ [
                             'pending' => 'بانتظار الموافقة',
                             'approved' => 'مقبول — بانتظار التسليم',
@@ -75,22 +101,23 @@
                     </div>
 
                     @if ($borrowRequest->owner_note)
-                        <p class="mt-4 whitespace-pre-line break-words rounded-lg bg-gray-50 p-3 text-sm text-gray-700">{{ $borrowRequest->owner_note }}</p>
+                        <p class="mt-5 whitespace-pre-line break-words rounded-xl border border-gray-300 bg-gray-50 p-4 text-sm leading-7 text-gray-700">{{ $borrowRequest->owner_note }}</p>
                     @endif
 
                     @if ($borrowRequest->status === 'pending')
-                        <div class="mt-6 space-y-5 border-t border-gray-100 pt-5">
+                        <div class="mt-6 grid grid-cols-1 items-start gap-5 border-t border-gray-300 pt-6 md:grid-cols-2">
 
                             <form
                                 method="POST"
                                 action="{{ route('borrow-requests.approve', $borrowRequest) }}"
+                                class="rounded-xl border border-emerald-300 bg-emerald-50 p-5"
                             >
                                 @csrf
                                 @method('PATCH')
 
                                 <button
                                     type="submit"
-                                    class="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                                    class="w-full rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900"
                                 >
                                     قبول الطلب
                                 </button>
@@ -103,7 +130,7 @@
                             <form
                                 method="POST"
                                 action="{{ route('borrow-requests.reject', $borrowRequest) }}"
-                                class="space-y-3"
+                                class="space-y-3 rounded-xl border border-red-300 bg-red-50 p-5"
                             >
                                 @csrf
                                 @method('PATCH')
@@ -121,12 +148,12 @@
                                     rows="2"
                                     maxlength="1000"
                                     required
-                                    class="block w-full rounded-md border-gray-300 shadow-sm"
+                                    class="block w-full rounded-lg border-gray-400 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                                 ></textarea>
 
                                 <button
                                     type="submit"
-                                    class="rounded-lg border border-red-600 px-5 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+                                    class="w-full rounded-xl border border-red-600 px-5 py-3 text-sm font-bold text-red-800 hover:bg-red-100"
                                 >
                                     رفض الطلب
                                 </button>
@@ -145,7 +172,7 @@
                                 : 'borrow-requests.return',
                             $borrowRequest
                         ) }}"
-                        class="mt-6 space-y-4 border-t border-gray-100 pt-5"
+                        class="mt-6 space-y-4 rounded-xl border border-[#aeb8b2] bg-gray-50 p-5 sm:p-6"
                     >
                         @csrf
 
@@ -171,7 +198,7 @@
                                 id="handover_condition_{{ $borrowRequest->id }}"
                                 name="condition"
                                 required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                                class="mt-1 block w-full rounded-lg border-gray-400 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                             >
                                 <option value="">اختاري الحالة بعد الفحص</option>
                                 <option value="new">جديدة</option>
@@ -194,13 +221,13 @@
                                 rows="3"
                                 maxlength="2000"
                                 placeholder="مثلاً: تم فحص العدسة والحقيبة، وكل الملحقات موجودة."
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+                                class="mt-1 block w-full rounded-lg border-gray-400 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                             ></textarea>
                         </div>
 
                         <button
                             type="submit"
-                            class="rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+                            class="w-full rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900 sm:w-auto"
                         >
                             {{ $borrowRequest->status === 'approved'
                                 ? 'تأكيد التسليم الفعلي'
@@ -220,10 +247,20 @@
                 @include('borrow-requests.event-history', [
                     'borrowRequest' => $borrowRequest,
                 ])
-                
+
+                    @if (in_array($borrowRequest->status, ['rejected', 'expired', 'completed', 'cancelled'], true))
+                        <div class="mt-6 border-t border-gray-300 pt-5">
+                            @include('borrow-requests.dismiss-form', [
+                                'dismissAction' => route('borrow-requests.incoming.dismiss', $borrowRequest),
+                                'dismissLabel' => 'حذف من الوارد',
+                                'dismissId' => 'dismiss-title-' . $borrowRequest->id,
+                                'dismissMessage' => 'سيتم حذف الطلبات المرفوضة والمنتهية مهلتها والمكتملة والملغية من الوارد بجميع الصفحات. الطلبات المعلّقة والمقبولة وقيد الاستعارة تبقى كما هي.',
+                            ])
+                        </div>
+                    @endif
                 </article>
             @empty
-                <div class="rounded-2xl bg-white p-10 text-center text-gray-500">
+                <div class="rounded-2xl border border-dashed border-[#aeb8b2] bg-white px-6 py-14 text-center text-gray-600">
                     ما عندك طلبات واردة بعد.
                 </div>
             @endforelse

@@ -12,13 +12,11 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 
+Route::redirect('/', '/dashboard')->name('home');
+
 Route::get('/items', [ItemController::class, 'index'])
     ->middleware('auth')
     ->name('items.index');
-
-Route::get('/', function () {
-    return view('welcome');
-});
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
@@ -150,6 +148,13 @@ Route::middleware(['auth', 'can:access-admin'])
             ->whereNumber('category')
             ->name('categories.update');
 
+        Route::delete('/categories/unused', [AdminCategoryController::class, 'destroyAllUnused'])
+            ->name('categories.destroy-unused');
+
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
+            ->whereNumber('category')
+            ->name('categories.destroy');
+
         Route::get('/items', [AdminItemController::class, 'index'])
             ->name('items.index');
 
@@ -165,3 +170,21 @@ Route::middleware(['auth', 'can:access-admin'])
             ->name('users.status');
     });
 
+
+Route::delete('/notifications', [NotificationController::class, 'destroyAll'])
+    ->middleware('auth')
+    ->name('notifications.destroy-all');
+
+Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
+    ->middleware('auth')
+    ->whereUuid('notification')
+    ->name('notifications.destroy');
+
+Route::delete('/incoming-requests/dismiss-all', [BorrowRequestController::class, 'dismissAllIncoming'])
+    ->middleware('auth')
+    ->name('borrow-requests.incoming.dismiss-all');
+
+Route::delete('/incoming-requests/{borrowRequest}/dismiss', [BorrowRequestController::class, 'dismissIncoming'])
+    ->middleware('auth')
+    ->whereNumber('borrowRequest')
+    ->name('borrow-requests.incoming.dismiss');
